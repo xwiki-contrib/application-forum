@@ -88,12 +88,10 @@
 #else
   #set($discard = $flagDoc.set("user", $xcontext.user))
   #if($request.target)
-    #set($target = $request.target)
-    #set($discard = $flagDoc.set('target', $target))
-    #if($target.indexOf(':') != -1)
-      #set($targetDocName = $target.substring(0, $target.indexOf(':')))
-    #else
-      #set($targetDocName = $target)
+    #set($targetDocName = $request.target)
+    #set($discard = $flagDoc.set('target', $targetDocName))
+    #if($targetDocName.indexOf(':') != -1)
+      #set($targetDocName = $targetDocName.substring(0, $targetDocName.indexOf(':')))
     #end
     #set($targetDoc = $xwiki.getDocument($targetDocName))
     #set($discard = $flagDoc.set('moderator', $targetDoc.creator))
