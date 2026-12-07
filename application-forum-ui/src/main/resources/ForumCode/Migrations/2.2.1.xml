@@ -59,13 +59,15 @@
     #end
   #end
 #end
-#if ($request.confirm == 'true')
+#if ($request.confirm == 'true' &amp;&amp; $services.csrf.isTokenValid("$!request.form_token"))
   == Result ==
   #set ($logger = $services.logging.getLogger("com.xwiki.cloud.${doc.fullName}"))
   #set ($discard = $logger.info('Migration 1 started...'))
   #foreach ($forum in $forumsToFix)
     #set ($forumDoc = $xwiki.getDocument($forum))
-    1. (F) [[$forumDoc.space&gt;&gt;$forumDoc.documentReference]]
+    #set ($doublyEscapedForumSpace = $services.rendering.escape($services.rendering.escape($forumDoc.space, 'xwiki/2.1'), 'xwiki/2.1'))
+    #set ($escapedForumRef = $services.rendering.escape($services.model.serialize($forumDoc.documentReference), 'xwiki/2.1'))
+    1. (F) [[$doublyEscapedForumSpace&gt;&gt;$escapedForumRef]]
     #getTopics($forum)
     #foreach($topic in $topics)
       #set ($topicDoc = $xwiki.getDocument($topic))
@@ -75,11 +77,15 @@
       ## Rename the topic
       #set ($topicSource = $topicDoc.documentReference.lastSpaceReference)
       #set ($topicName = $topicDoc.documentReference.lastSpaceReference.name)
+      #set ($doublyEscapedTopicName = $services.rendering.escape($services.rendering.escape($topicName, 'xwiki/2.1'), 'xwiki/2.1'))
       #set ($newTopicSpaceReference = $services.model.createSpaceReference($topicDoc.title, $forumDoc.documentReference.parent))
+      #set ($doublyEscapedNewTopicName = $services.rendering.escape($services.rendering.escape($topicDoc.title, 'xwiki/2.1'), 'xwiki/2.1'))
       #set ($newTopicDocReference = $services.model.createDocumentReference('WebHome', $newTopicSpaceReference))
+      #set ($escapedNewTopicDocReference = $services.rendering.escape($services.model.serialize($newTopicDocReference), 'xwiki/2.1'))
       #set ($newTopicDoc = $xwiki.getDocument($newTopicDocReference))
+      #set ($escapedTopicRef = $services.rendering.escape($services.model.serialize($topicDoc.documentReference), 'xwiki/2.1'))
       #set ($discard = $services.refactoring.rename($topicSource, $topicDoc.title).join())
-      11. (T) [[$topicName&gt;&gt;$topicDoc.documentReference]] (is hidden: $isTopicHidden) -&gt; [[$newTopicDoc.documentReference.lastSpaceReference.name&gt;&gt;$newTopicDoc.documentReference]] (is hidden: $topicDoc.isHidden())
+      11. (T) [[$doublyEscapedTopicName&gt;&gt;$escapedTopicRef]] (is hidden: $isTopicHidden) -&gt; [[$doublyEscapedNewTopicName&gt;&gt;$escapedNewTopicDocReference]] (is hidden: $topicDoc.isHidden())
       #getAnswers($newTopicDoc.fullName)
       #foreach ($answer in $answers)
         #set ($answerDoc = $xwiki.getDocument($answer))
@@ -103,7 +109,12 @@
         #set ($newAnswerDoc = $xwiki.getDocument($newAnswerDocReference))
         #set ($discard = $services.refactoring.rename($answerSource, $title).join())
         #set ($answerName = $answerDoc.documentReference.lastSpaceReference.name)
-        111. (A) [[$answerName&gt;&gt;$answerDoc.documentReference]] (is hidden: $isAnswerHidden) - &gt; [[$newAnswerDoc.documentReference.lastSpaceReference.name&gt;&gt;$newAnswerDoc.documentReference]] (is hidden: $answerDoc.isHidden())
+        #set ($doublyEscapedAnswerName = $services.rendering.escape($services.rendering.escape($answerName, 'xwiki/2.1'), 'xwiki/2.1'))
+        #set ($newAnswerName = $newAnswerDoc.documentReference.lastSpaceReference.name)
+        #set ($doublyEscapedNewAnswerName = $services.rendering.escape($services.rendering.escape($newAnswerName, 'xwiki/2.1'), 'xwiki/2.1'))
+        #set ($escapedNewAnswerRef = $services.rendering.escape($services.model.serialize($newAnswerDoc.documentReference), 'xwiki/2.1'))
+        #set ($escapedAnswerRef = $services.rendering.escape($services.model.serialize($answerDoc.documentReference), 'xwiki/2.1'))
+        111. (A) [[$doublyEscapedAnswerName&gt;&gt;$escapedAnswerRef]] (is hidden: $isAnswerHidden) - &gt; [[$doublyEscapedNewAnswerName&gt;&gt;$escapedNewAnswerRef]]
       #end
     #end
   #end
@@ -112,17 +123,23 @@
   == Forums to migrate ==
   #foreach ($forum in $forumsToFix)
     #set ($forumDoc = $xwiki.getDocument($forum))
-    1. (F) [[$forumDoc.space&gt;&gt;$forumDoc.documentReference]]
+    #set ($doublyEscapedForumSpace = $services.rendering.escape($services.rendering.escape($forumDoc.space, 'xwiki/2.1'), 'xwiki/2.1'))
+    #set ($escapedForumRef = $services.rendering.escape($services.model.serialize($forumDoc.documentReference), 'xwiki/2.1'))
+    1. (F) [[$doublyEscapedForumSpace&gt;&gt;$escapedForumRef]]
     #getTopics($forum)
     #foreach($topic in $topics)
       #set ($topicDoc = $xwiki.getDocument($topic))
       #set ($topicName = $topicDoc.documentReference.lastSpaceReference.name)
-      11. (T) [[$topicName&gt;&gt;$topicDoc.documentReference]] (is hidden: $topicDoc.isHidden())
+      #set ($doublyEscapedTopicName = $services.rendering.escape($services.rendering.escape($topicName, 'xwiki/2.1'), 'xwiki/2.1'))
+      #set ($escapedTopicRef = $services.rendering.escape($services.model.serialize($topicDoc.documentReference), 'xwiki/2.1'))
+      11. (T) [[$doublyEscapedTopicName&gt;&gt;$escapedTopicRef]] (is hidden: $topicDoc.isHidden())
       #getAnswers($topic)
       #foreach ($answer in $answers)
         #set ($answerDoc = $xwiki.getDocument($answer))
         #set ($answerName = $answerDoc.documentReference.lastSpaceReference.name)
-        111. (A) [[$answerName&gt;&gt;$answerDoc.documentReference]] (is hidden: $answerDoc.isHidden())
+        #set ($doublyEscapedAnswerName = $services.rendering.escape($services.rendering.escape($answerName, 'xwiki/2.1'), 'xwiki/2.1'))
+        #set ($escapedAnswerRef = $services.rendering.escape($answerDoc.documentReference, 'xwiki/2.1'))
+        111. (A) [[$doublyEscapedAnswerName&gt;&gt;$escapedAnswerRef]] (is hidden: $answerDoc.isHidden())
       #end
     #end
   #end
@@ -139,7 +156,12 @@
 #end
 
 #if ("$!request.confirm" != 'true')
-  {{html}}&lt;a href="$escapetool.xml($doc.getURL('view', 'confirm=true'))" class='button'&gt;Start&lt;/a&gt;{{/html}}
+  {{html}}
+  &lt;form method="post" action="$escapetool.xml($doc.getURL('view', 'confirm=true'))"&gt;
+    &lt;input type="hidden" name="form_token" value="$services.csrf.token" /&gt;
+    &lt;button class='btn btn-primary'&gt;Start&lt;/button&gt;
+  &lt;/form&gt;
+  {{/html}}
 #end
 {{/velocity}}</content>
 </xwikidoc>
