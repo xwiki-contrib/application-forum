@@ -909,7 +909,7 @@
  * Displays different kinds of messages (info ,success ,warning ,error)
  *#
 #macro(displayAlertsMessages)
-  #if ("$!request.success" != '' &amp;&amp; $stringtool.isAlpha($request.sucess))
+  #if ("$!request.success" != '' &amp;&amp; $stringtool.isAlpha($request.success))
     #set ($action = $request.success)
     {{success}}{{translation key="conversations.${action}.success"/}}{{/success}}
     #if ($request.mailsent == '0')
