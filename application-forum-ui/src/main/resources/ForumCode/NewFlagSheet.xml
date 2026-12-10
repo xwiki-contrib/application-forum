@@ -41,7 +41,7 @@
 = {{translation key="conversations.flag.dialog.header"/}}  =
 
 #set($flagDocName = $xwiki.getUniquePageName('Flags', 'Flag'))
-#set($flagDoc = $xwiki.getDocument("Flags.${flagDocName}"))
+#set($flagDoc = $xwiki.getDocumentAsAuthor("Flags.${flagDocName}"))
 #set($discard = $flagDoc.setContent($xwiki.getDocument('ForumCode.FlagTemplate').content))
 #set($discard = $flagDoc.setParent('Flags.WebHome'))
 #set($discard = $flagDoc.setHidden(true))
@@ -53,7 +53,7 @@
   #set($discard = $flagDoc.updateObjectFromRequest('ForumCode.FlagClass'))
   #set($discard = $flagDoc.set('status', 'open'))
   #set($discard = $flagDoc.setSpace('Flags'))
-  #set($discard = $flagDoc.saveWithProgrammingRights())
+  #set($discard = $flagDoc.saveAsAuthor())
   ## sending email
   #set($emailRegex = "[-0-9a-zA-Z.+_]+@[-0-9a-zA-Z.+_]+\.[a-zA-Z]{2,4}")
   #set($adminEmail = $xwiki.getXWikiPreference('admin_email'))
