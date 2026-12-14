@@ -37,6 +37,9 @@
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
   <content>{{velocity}}
+#if (!$hasAdmin)
+  #stop
+#end
 $xwiki.ssfx.use('uicomponents/pagination/pagination.css', 'true')
 $xwiki.ssfx.use('uicomponents/widgets/userpicker/userPicker.css', true)
 = {{translation key="conversations.flag.list.title"/}} =
