@@ -825,7 +825,12 @@ function conversationLikeHandler(event) {
 
   new Ajax.Request(likeUrl, {
     method : 'post',
-    parameters : {'outputSyntax' : 'plain', 'docRef' : topicDocRef, 'vote' : '1'},
+    parameters : {
+      'outputSyntax': 'plain',
+      'docRef': topicDocRef,
+      'vote': '1',
+      'form_token': document.documentElement.dataset.xwikiFormToken
+    },
     onCreate : function () {
       topicLikeBlock.votingInProgress = true;
       topicLikeBlock._x_notification = new XWiki.widgets.Notification($jsontool.serialize($services.localization.render('conversation.like.loading')), 'inprogress');
