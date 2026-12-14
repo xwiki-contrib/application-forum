@@ -42,16 +42,27 @@
 
 #set($flagDocName = $xwiki.getUniquePageName('Flags', 'Flag'))
 #set($flagDoc = $xwiki.getDocumentAsAuthor("Flags.${flagDocName}"))
+#set($flagObj = $flagDoc.getObject('ForumCode.FlagClass', true))
+#if($request.target)
+  #set($targetDocName = $request.target)
+  #set($discard = $flagDoc.set('target', $targetDocName))
+  #if($targetDocName.indexOf(':') != -1)
+    #set($targetDocName = $targetDocName.substring(0, $targetDocName.indexOf(':')))
+  #end
+  #set($targetDoc = $xwiki.getDocument($targetDocName))
+  #set($discard = $flagDoc.set('moderator', $targetDoc.creator))
+#else
+  #set($targetDocName = $request.targetDocName)
+#end
 #set($discard = $flagDoc.setContent($xwiki.getDocument('ForumCode.FlagTemplate').content))
 #set($discard = $flagDoc.setParent('Flags.WebHome'))
 #set($discard = $flagDoc.setHidden(true))
-#if(!$flagDoc.getObject('ForumCode.FlagClass'))
-  #set($discard = $flagDoc.newObject('ForumCode.FlagClass'))
-#end
-#set($discard = $flagDoc.use('ForumCode.FlagClass'))
-#if($request.get('ForumCode.FlagClass_0_message') &amp;&amp; $request.get('ForumCode.FlagClass_0_message').trim() != '' &amp;&amp; $request.get('ForumCode.FlagClass_0_reason') != '')
-  #set($discard = $flagDoc.updateObjectFromRequest('ForumCode.FlagClass'))
-  #set($discard = $flagDoc.set('status', 'open'))
+#if($request.get('ForumCode.FlagClass_0_message') &amp;&amp; $request.get('ForumCode.FlagClass_0_message').trim() != '' &amp;&amp; $request.get('ForumCode.FlagClass_0_reason') != '' &amp;&amp;
+$services.csrf.isTokenValid("$!request.form_token"))
+  #set($discard = $flagObj.set('message', $request.get('ForumCode.FlagClass_0_message')))
+  #set($discard = $flagObj.set('reason', $request.get('ForumCode.FlagClass_0_reason')))
+  #set($discard = $flagObj.set('status', 'open'))
+  #set($discard = $flagObj.set('user', $xcontext.user))
   #set($discard = $flagDoc.setSpace('Flags'))
   #set($discard = $flagDoc.saveAsAuthor())
   ## sending email
@@ -64,7 +75,6 @@
   #if("$!{moderator}" != '')
     #set($moderatorEmail = $xwiki.getUserName($moderator, "$email", false))
     #if(!$moderatorEmail.matches($emailRegex))
-      #set($moderatorEmail = '')
     #end
   #end
 
@@ -84,26 +94,16 @@
   #end
   ## sending notification email
 
-  [[{{translation key="conversations.flag.success.dialog.goback"/}}&gt;&gt;$services.rendering.escape($request.targetDocName, $xwiki.currentContentSyntaxId)]]
-#else
-  #set($discard = $flagDoc.set("user", $xcontext.user))
-  #if($request.target)
-    #set($targetDocName = $request.target)
-    #set($discard = $flagDoc.set('target', $targetDocName))
-    #if($targetDocName.indexOf(':') != -1)
-      #set($targetDocName = $targetDocName.substring(0, $targetDocName.indexOf(':')))
-    #end
-    #set($targetDoc = $xwiki.getDocument($targetDocName))
-    #set($discard = $flagDoc.set('moderator', $targetDoc.creator))
-  #else
-    #set($targetDocName = $request.targetDocName)
+  #if ("$!targetDocName" != "")
+    [[{{translation key="conversations.flag.success.dialog.goback"/}}&gt;&gt;$services.rendering.escape($targetDocName, $xwiki.currentContentSyntaxId)]]
   #end
+#else
   {{html clean='false' wiki='true'}}
   &lt;form action="" method="post" class="xform"&gt;
-    &lt;input type="hidden" name="targetDocName" value="${escapetool.xml($targetDocName)}" /&gt;
-    $flagDoc.display('target', 'hidden')
-    $flagDoc.display('user', 'hidden')
-    $flagDoc.display('moderator', 'hidden')
+    &lt;input type="hidden" name="form_token" value="$services.csrf.token" /&gt;
+    #if ("$!request.target" != "")
+      &lt;input type="hidden" name="target" value="$escapetool.xml($request.target)" /&gt;
+    #end
     &lt;h2&gt;$escapetool.xml($services.localization.render('conversations.flag.dialog.guidingquestion1.txt'))&lt;/h2&gt;
       $escapetool.xml($services.localization.render('conversations.flag.dialog.instruction1.txt'))
     &lt;h2&gt;$escapetool.xml($services.localization.render('conversations.flag.dialog.guidingquestion2.txt'))&lt;/h2&gt;
@@ -116,7 +116,7 @@
         #end
       &lt;/dt&gt;
       &lt;dd&gt;
-        $flagDoc.display('reason', 'edit')
+        $flagObj.display('reason', 'edit')
       &lt;/dd&gt;
       &lt;dt&gt;
         &lt;label&gt;$escapetool.xml($services.localization.render('conversations.flag.dialog.message.label'))&lt;/label&gt;
@@ -126,7 +126,7 @@
         #end
       &lt;/dt&gt;
       &lt;dd&gt;
-        $flagDoc.display('message', 'edit')
+        $flagObj.display('message', 'edit')
       &lt;/dd&gt;
     &lt;/dl&gt;
     &lt;div class="buttons"&gt;
